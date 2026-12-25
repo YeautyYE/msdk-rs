@@ -1,0 +1,29 @@
+# Build artifacts
+/target/
+**/target/
+tools/**/target/
+
+# Benchmark and profiling outputs
+*.profraw
+*.profdata
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.iml
+
+# Cargo.lock is intentionally tracked because this workspace ships
+# runnable examples and hardware diagnostic binaries under examples/ and tools/.

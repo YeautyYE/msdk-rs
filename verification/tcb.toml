@@ -1,0 +1,92 @@
+schema_version = 1
+
+# Trusted Computing Base (TCB) ledger for `msdk-rs`.
+# Every unverified external assumption / Win32 FFI call / model-correspondence boundary is registered here.
+# On macOS/Linux (mock feature), pure protocol & state kernels have zero `unsafe` in scope.
+# Native Windows `unsafe` code is isolated to `src/hid.rs`, `src/usbreset.rs`, and `src/device/io.rs`.
+
+[[assumption]]
+id = "TCB-WIN32-HID-001"
+symbol = "hid::win_hid::{HidD_GetAttributes, HidD_GetFeature, HidD_SetFeature, HidD_GetPreparsedData, HidP_GetCaps, HidD_FreePreparsedData, HidD_GetHidGuid}"
+kind = "ffi_resource_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "kernel_reads_only_len_bytes_on_set_feature",
+    "kernel_writes_at_most_65_bytes_on_get_feature",
+    "preparsed_data_freed_exactly_once_via_raii_guard",
+]
+evidence = ["windows_hardware_smoke_native_hw_ignored", "code_audit_src_hid_rs"]
+notes = "Windows HID APIs cannot execute under macOS Miri or Kani CBMC; proofs relying on Win32 transport behavior are capped at PROVED_UNDER_ASSUMPTIONS."
+
+[[assumption]]
+id = "TCB-WIN32-HANDLE-002"
+symbol = "hid::win_hid::{CreateFileW, CloseHandle, CreateEventW, GetCursorPos, GetLastError}"
+kind = "ffi_resource_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "create_file_handle_closed_exactly_once_on_drop",
+    "create_event_handle_closed_on_all_exit_paths",
+    "utf16_path_buffer_is_nul_terminated_and_live_during_call",
+]
+evidence = ["code_audit_src_hid_rs"]
+notes = "Invalid handles checked against 0 and INVALID_HANDLE_VALUE before wrapping in HidDevice/HidOverlapped."
+
+[[assumption]]
+id = "TCB-WIN32-OVERLAPPED-003"
+symbol = "hid::win_hid::ioctl_get_ol::{DeviceIoControl, WaitForSingleObject, CancelIoEx, GetOverlappedResult}"
+kind = "ffi_async_lifetime_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "buf_and_overlapped_remain_live_until_wait_or_cancel_drain_completes",
+    "timeout_calls_cancel_io_ex_and_waits_100ms_before_stack_return",
+]
+evidence = ["code_audit_src_hid_rs"]
+notes = "Residual risk if a misbehaving kernel driver ignores CancelIoEx beyond 100ms drain wait; documented as Win32 driver trust assumption."
+
+[[assumption]]
+id = "TCB-WIN32-SETUPAPI-004"
+symbol = "hid::win_hid::{SetupDiGetClassDevsW, SetupDiEnumDeviceInterfaces, SetupDiGetDeviceInterfaceDetailW, SetupDiDestroyDeviceInfoList}"
+kind = "ffi_resource_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "device_info_set_destroyed_exactly_once_via_raii_guard",
+    "detail_buffer_allocated_to_reported_req_bytes_and_packed_cbsize_set",
+]
+evidence = ["code_audit_src_hid_rs"]
+notes = "Two-pass SetupDiGetDeviceInterfaceDetailW queries required size first; assumes req >= size_of::<SP_DEVICE_INTERFACE_DETAIL_DATA_W>() when driver returns ERROR_INSUFFICIENT_BUFFER."
+
+[[assumption]]
+id = "TCB-WIN32-CFGMGR32-005"
+symbol = "usbreset::imp::{CM_Locate_DevNodeW, CM_Get_Parent, CM_Reenumerate_DevNode}"
+kind = "ffi_resource_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "wide_instance_id_is_nul_terminated_and_live_during_call",
+    "devinst_handle_passed_only_from_cr_success",
+]
+evidence = ["code_audit_src_usbreset_rs"]
+notes = "Windows cfgmgr32 USB soft-reset APIs; non-Windows compiles safe error stubs."
+
+[[assumption]]
+id = "TCB-WIN32-THREADPRIO-006"
+symbol = "device::io::worker::set_time_critical::{GetCurrentThread, SetThreadPriority, GetCurrentProcess, SetProcessPriorityBoost}"
+kind = "ffi_side_effect_contract"
+owner = "msdk-rs-maintainers"
+properties = [
+    "pseudo_handles_are_valid_for_current_thread_and_process",
+    "failure_is_non_fatal_best_effort",
+]
+evidence = ["code_audit_src_device_io_rs"]
+notes = "Best-effort priority boost on dedicated Windows I/O worker thread."
+
+[[assumption]]
+id = "TCB-MODEL-CORRESPONDENCE-007"
+symbol = "verification::specs::kernel"
+kind = "manual_model_correspondence"
+owner = "formal-verifier"
+properties = [
+    "verus_spec_models_mirror_src_algorithms_without_divergent_branches",
+    "kani_harnesses_directly_call_production_pub_functions_for_machine_types",
+]
+evidence = ["verus_verification_specs_kernel_rs", "kani_tests_kani_proofs_rs"]
+notes = "Standalone Verus file proves unbounded mathematical invariants over faithful models of src/ without modifying Cargo.toml to depend on vstd; Kani directly verifies compiled msdk-rs code (SRC001). Obligations citing Verus model proofs are capped at PROVED_UNDER_ASSUMPTIONS."

@@ -1,0 +1,13 @@
+[package]
+name = "msdk-bench"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "msdk-bench"
+path = "src/main.rs"
+
+[dependencies]
+msdk-rs = { path = "../.." }

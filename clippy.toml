@@ -1,0 +1,22 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = false
+allow-print-in-tests = true
+allow-panic-in-tests = true
+
+excessive-nesting-threshold = 3
+too-many-lines-threshold = 60
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 7
+max-fn-params-bools = 3
+
+disallowed-macros = [
+  { path = "std::dbg", reason = "Remove std::dbg! debug macro before commit" },
+]
+
+disallowed-methods = [
+  { path = "core::result::Result::unwrap_or", reason = "Do not silently mask Result::Err with a fallback; propagate via ? or inspect the error explicitly" },
+  { path = "core::result::Result::unwrap_or_default", reason = "Do not silently turn Result::Err into Default::default(); propagate via ? or inspect the error explicitly" },
+  { path = "core::result::Result::ok", reason = "Do not silently discard Result::Err via .ok(); inspect the error explicitly or annotate with #[expect]" },
+]

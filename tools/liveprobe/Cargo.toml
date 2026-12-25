@@ -1,0 +1,13 @@
+[package]
+name = "msdk-liveprobe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "msdk-liveprobe"
+path = "src/main.rs"
+
+[dependencies]
+msdk-rs = { path = "../.." }

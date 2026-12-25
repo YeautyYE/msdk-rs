@@ -1,0 +1,153 @@
+[workspace]
+resolver = "2"
+members = [
+    ".",
+    "tools/bench",
+    "tools/latprobe",
+    "tools/liveprobe",
+    "tools/native-test",
+    "tools/featprobe",
+]
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+[workspace.lints.clippy]
+# Panic, slicing, and error-handling hygiene
+unwrap_used = "deny"
+panic = "deny"
+unwrap_in_result = "deny"
+panic_in_result_fn = "deny"
+let_underscore_must_use = "deny"
+let_underscore_future = "deny"
+let_underscore_lock = "deny"
+unused_result_ok = "deny"
+map_err_ignore = "deny"
+match_wild_err_arm = "deny"
+
+# Safety hygiene
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+missing_safety_doc = "deny"
+unnecessary_safety_comment = "deny"
+mem_forget = "deny"
+
+# Concurrency & allocation hygiene
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+rc_mutex = "deny"
+mutex_atomic = "deny"
+mutex_integer = "deny"
+clone_on_ref_ptr = "deny"
+redundant_clone = "deny"
+unnecessary_to_owned = "deny"
+cloned_instead_of_copied = "deny"
+implicit_clone = "deny"
+str_to_string = "deny"
+
+# Debug & production hygiene
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+exit = "deny"
+
+# Test layout & exemption hygiene
+tests_outside_test_module = "deny"
+items_after_test_module = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+# Configured in clippy.toml
+disallowed_types = "deny"
+disallowed_methods = "deny"
+disallowed_macros = "deny"
+
+# Complexity warnings
+excessive_nesting = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+too_many_arguments = "warn"
+fn_params_excessive_bools = "warn"
+overly_complex_bool_expr = "warn"
+large_futures = "warn"
+large_stack_arrays = "warn"
+large_types_passed_by_value = "warn"
+result_large_err = "warn"
+
+[package]
+name = "msdk-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Cross-platform native Rust driver for Yijianshu (Feiyilai / msdk) single- and dual-head USB HID boxes with zero proprietary DLL dependency"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/YeautyYE/msdk-rs"
+homepage = "https://github.com/YeautyYE/msdk-rs"
+keywords = ["msdk", "hid", "keyboard", "mouse", "usb"]
+categories = ["hardware-support", "api-bindings"]
+exclude = [
+    ".github/",
+    "docs/",
+    "verification/",
+    "tools/",
+    "benches/",
+    "clippy.toml",
+    "deny.toml",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
+    "src/device/README.md",
+]
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+proptest = "1"
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[features]
+default = ["native"]
+native = []
+# Cross-platform in-memory firmware simulator (no Windows API required).
+mock = []
+
+[lints]
+workspace = true
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
+
+[[bench]]
+name = "hot_paths"
+harness = false
+required-features = ["mock"]
