@@ -1,33 +1,33 @@
 ---
-name: Bug Report
-about: Report a bug in msdk-rs, the mock simulator, or a diagnostic tool
+name: Bug 反馈
+about: 报告 msdk-rs、mock 模拟器或诊断工具中的缺陷
 title: "[bug] "
 labels: bug
 assignees: ""
 ---
 
-## Summary
-A clear and concise description of what happened.
+## 问题概述
+请简要清晰地描述发生了什么问题。
 
-## Environment
-- `msdk-rs` version / commit:
-- Rust version (`rustc --version`):
-- OS & architecture:
-- Features used (e.g. default `native` / `mock`):
-- Hardware (if applicable): single/dual-head, VID/PID, firmware version, screen resolution (`mock` if no hardware)
+## 运行环境
+- `msdk-rs` 版本 / 提交哈希：
+- Rust 版本（`rustc --version`）：
+- 操作系统与架构：
+- 启用的 Feature（如默认 `native` / `mock`）：
+- 硬件信息（如有）：单头/双头、VID/PID、固件版本、屏幕分辨率（无硬件请填 `mock`）
 
-## Steps to Reproduce
+## 复现步骤
 1. ...
 2. ...
 3. ...
 
-## Expected Behavior
-What you expected to happen.
+## 预期行为
+你期望出现什么结果。
 
-## Actual Behavior / Logs
-Paste minimal error output, test failure, or sanitized 65-byte frame hex trace.
-*(Please scrub any private paths, IP addresses, or personal identifiers before posting.)*
+## 实际行为与日志
+请粘贴最小化报错信息、失败测试输出或脱敏后的 65 字节帧十六进制记录。
+*（提交前请务必移除本地绝对路径、私网 IP 及个人标识信息。）*
 
-## Additional Context
-- Does it reproduce with `cargo test --features mock`?
-- If Windows native: `io_thread = true` vs `io_thread = false`, and `dev.diagnostics()` / `dev.io_stats()`.
+## 补充信息
+- 是否可在 `cargo test --features mock` 下复现？
+- 若为 Windows 原生环境：`io_thread = true` 与 `io_thread = false` 的表现差异，以及 `dev.diagnostics()` / `dev.io_stats()` 输出。

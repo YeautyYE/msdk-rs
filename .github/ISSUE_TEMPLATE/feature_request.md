@@ -1,22 +1,22 @@
 ---
-name: Feature Request
-about: Propose an enhancement to the API, mock simulator, tools, or docs
+name: 功能建议
+about: 提议 API、mock 模拟器、工具或文档改进
 title: "[feat] "
 labels: enhancement
 assignees: ""
 ---
 
-## Problem Statement
-Describe the use case or limitation you are running into.
+## 需求背景
+请描述你遇到的使用场景或当前能力的局限。
 
-## Proposed Solution
-Describe the API, behavior, or tooling change you would like to see.
+## 建议方案
+请说明你希望新增或调整的 API、行为或工具能力。
 
-## Compatibility & Safety Impact
-- Is this a breaking API change?
-- Does it require any new `unsafe` code or runtime dependencies?
-- Does it work with `--features mock` on Linux/macOS/Windows?
-- If it interacts with firmware commands (e.g. `0x21`/`0x22`/config), what hardware evidence supports the frame format?
+## 兼容性与安全性影响
+- 是否属于破坏性 API 变更？
+- 是否需要新增 `unsafe` 代码或运行时外部依赖？
+- 是否可在 Linux / macOS / Windows 的 `--features mock` 下工作？
+- 若涉及固件指令（如 `0x21` / `0x22` / 配置写入），有哪些真机抓包或硬件证据支持该帧格式？
 
-## Alternatives Considered
-Any alternative approaches or workarounds you evaluated.
+## 备选方案
+你曾评估过的其他实现思路或临时变通方案。

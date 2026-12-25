@@ -83,7 +83,7 @@ name = "msdk-rs"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
-description = "Cross-platform native Rust driver for Yijianshu (Feiyilai / msdk) single- and dual-head USB HID boxes with zero proprietary DLL dependency"
+description = "易键鼠（飞易来 / msdk）单/双头 USB HID 盒子原生 Rust 驱动，零闭源 DLL 依赖"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/YeautyYE/msdk-rs"
@@ -98,7 +98,7 @@ exclude = [
     "benches/",
     "clippy.toml",
     "deny.toml",
-    "README.zh-CN.md",
+    "README.en.md",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",

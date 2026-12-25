@@ -1,55 +1,31 @@
-# Security Policy
+# 安全政策
 
-## Supported Versions
+## 支持版本
 
-| Version | Supported |
+| 版本 | 是否支持 |
 | --- | --- |
-| `0.1.x` | Yes |
+| `0.1.x` | 是 |
 
-## Reporting a Vulnerability
+## 漏洞上报
 
-Please **do not** open a public issue for security vulnerabilities, especially
-those involving:
+请**不要**在公开 Issue 中披露安全漏洞，尤其是以下类别：
 
-- Memory safety issues or undefined behavior in `src/hid.rs` (`unsafe` Win32
-  FFI blocks).
-- Protocol framing bugs that cause out-of-bounds access, panics on untrusted
-  device responses, or unintended device state changes (such as VID/PID writes).
-- Supply-chain or CI workflow exposures.
+- `src/hid.rs`、`src/usbreset.rs` 或 `src/device/io.rs` 中 Win32 `unsafe` FFI 代码的内存安全问题或未定义行为（UB）。
+- 协议帧解析漏洞导致的越界访问、不可信设备响应引发 panic，或意外改写设备状态（如误写 VID/PID）。
+- 供应链或 CI 工作流暴露风险。
 
-Use your hosting platform's private vulnerability reporting channel (e.g.
-GitHub Security Advisories) to report the issue confidentially. Include:
+请通过代码托管平台的私密漏洞上报通道（例如 GitHub Security Advisories）进行报告，并尽可能包含：
 
-1. Affected version/commit and target OS/architecture.
-2. Minimal reproduction steps (prefer a `mock`-feature test case if possible).
-3. Potential impact (panic/DoS, memory safety, unexpected HID command, etc.).
+1. 受影响版本/提交哈希及目标操作系统与架构。
+2. 最小复现步骤（优先提供 `--features mock` 下的可运行测试用例）。
+3. 潜在影响评估（panic/DoS、内存安全、非预期 HID 指令等）。
 
-Maintainers aim to acknowledge reports within 7 days and coordinate a fix
-before public disclosure.
+维护者将在收到报告后 7 天内尽量确认并协调修复，再进行公开披露。
 
-## Security Model & Boundaries
+## 安全模型与边界
 
-- **Zero closed-source binaries**: `msdk-rs` does **not** bundle, load, or
-  execute any proprietary vendor DLL. Production builds only bind to standard
-  Windows system libraries (`windows-sys = "0.61"`) on Windows; `--features mock`
-  has zero OS dependencies.
-- **Physical & console access boundary**: Controlling USB HID hardware requires
-  local access to the host where the device is attached. On Windows, raw vendor
-  collections (`usagePage = 0xFFA0`, `usage = 1`) are opened with shared access
-  (`FILE_SHARE_READ | FILE_SHARE_WRITE`); any local process with sufficient OS
-  privileges can access the same device concurrently.
-- **Unsafe isolation & TCB**: Public APIs expose zero `unsafe`. All `unsafe`
-  Win32 FFI calls (SetupAPI, HidD/HidP, OVERLAPPED I/O, `CancelIoEx`,
-  cfgmgr32 re-enumeration) are confined to `src/hid.rs` and `src/usbreset.rs`
-  (pure helper utilities remain safe) and tracked in the Trusted Computing Base
-  ledger (`verification/tcb.toml`). Workspace lints enforce
-  `unsafe_op_in_unsafe_fn = "deny"`, `undocumented_unsafe_blocks = "deny"`, and
-  `multiple_unsafe_ops_per_block = "deny"`.
-- **Untrusted device input**: Device responses (65-byte feature reports) are
-  validated with explicit length checks, non-panicking slicing, and fallible
-  encoders (`protocol::cfg::try_write` / `protocol::cfg::write`).
-- **Device modification guards**: Destructive/persistent commands
-  (`set_new_vid_pid`, `reset_vid_pid`, `set_prod_str`, password/encryption APIs)
-  are gated behind explicit device capability flags and argument validation.
-  See [`docs/protocol.md`](docs/protocol.md) and
-  [`docs/verification.md`](docs/verification.md) for details.
+- **零闭源二进制**：`msdk-rs` **不**内置、不加载也不执行任何厂商闭源 DLL。生产构建仅在 Windows 下绑定标准系统库封装（`windows-sys = "0.61"`）；启用 `--features mock` 时零 OS 依赖。
+- **物理与控制台访问边界**：操控 USB HID 硬件需要本地主机访问权限。Windows 下以共享访问模式（`FILE_SHARE_READ | FILE_SHARE_WRITE`）打开厂商自定义集合（`usagePage = 0xFFA0`、`usage = 1`），拥有相应系统权限的其他本地进程可并发访问同一设备。
+- **`unsafe` 隔离与可信计算基（TCB）**：公开 API 零 `unsafe`。全部 `unsafe` Win32 FFI 调用（SetupAPI、HidD/HidP、OVERLAPPED I/O、`CancelIoEx`、cfgmgr32 重枚举、线程优先级设置）严格限定于 `src/hid.rs`、`src/usbreset.rs` 与 `src/device/io.rs`，并统一登记在 [`verification/tcb.toml`](verification/tcb.toml)。工作区 lint 强制开启 `unsafe_op_in_unsafe_fn = "deny"`、`undocumented_unsafe_blocks = "deny"` 与 `multiple_unsafe_ops_per_block = "deny"`。
+- **不可信设备输入**：所有 65 字节 feature report 响应均执行显式长度校验与无 panic 切片访问，配置帧写入统一走可失败接口（`protocol::cfg::try_write` / `protocol::cfg::write`）。
+- **设备改写保护**：破坏性/持久化指令（`set_new_vid_pid`、`reset_vid_pid`、`set_prod_str` 及密码/加密族 API）均受设备能力标志位门控与严格参数校验保护。详情参见 [`docs/protocol.md`](docs/protocol.md) 与 [`docs/verification.md`](docs/verification.md)。

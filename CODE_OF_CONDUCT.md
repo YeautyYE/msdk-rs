@@ -1,41 +1,30 @@
-# Contributor Covenant Code of Conduct
+# 贡献者行为准则
 
-## Our Pledge
+## 我们的承诺
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone, regardless of age, body
-size, visible or invisible disability, ethnicity, sex characteristics, gender
-identity and expression, level of experience, education, socio-economic status,
-nationality, personal appearance, race, caste, color, religion, or sexual
-identity and orientation.
+作为项目成员、贡献者与维护者，我们承诺为所有参与者营造友好、无骚扰的开源社区环境，不论年龄、体型、可见或不可见残障、种族、性别特征、性别认同与表达、经验水平、教育背景、社会经济地位、国籍、外貌、宗教信仰或性取向。
 
-## Our Standards
+## 我们的标准
 
-Examples of behavior that contributes to a positive environment include:
+有助于营造积极社区环境的行为包括：
 
-- Demonstrating empathy and kindness toward other people
-- Being respectful of differing opinions, viewpoints, and experiences
-- Giving and gracefully accepting constructive feedback
-- Focusing on what is best for the overall community and technical correctness
+- 对他人保持同理心与友善
+- 尊重不同观点、背景与经验
+- 坦诚提供并虚心接受建设性反馈
+- 聚焦于社区整体利益与技术准确性
 
-Examples of unacceptable behavior include:
+不可接受的行为包括：
 
-- The use of sexualized language or imagery, or unwelcome attention
-- Trolling, insulting or derogatory comments, and personal or political attacks
-- Public or private harassment
-- Publishing others' private information (such as emails, IP addresses, or local
-  host details) without explicit permission
-- Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+- 使用性暗示语言、图像或不受欢迎的骚扰行为
+- 恶意挑衅、侮辱、贬低性评论及人身或政治攻击
+- 公开或私下骚扰他人
+- 未经明确许可泄露他人隐私信息（如邮箱、IP 地址、本地主机信息等）
+- 其他在专业社区中显然不妥当的行为
 
-## Enforcement Responsibilities
+## 执行责任
 
-Project maintainers are responsible for clarifying and enforcing these standards
-and may take proportionate corrective action (warning, comment removal,
-temporary or permanent ban) in response to unacceptable behavior.
+项目维护者负责阐明并执行本行为准则，并可在出现不当行为时采取适度纠正措施（警告、删除评论、临时或永久封禁）。
 
-## Scope & Attribution
+## 适用范围与致谢
 
-This Code of Conduct applies within all project spaces and when representing the
-project publicly. It is adapted from the [Contributor Covenant](https://www.contributor-covenant.org),
-version 2.1.
+本行为准则适用于本项目的所有公共空间及对外代表本项目的场合，改编自 [Contributor Covenant](https://www.contributor-covenant.org/zh-cn/version/2/1/code_of_conduct/) 2.1 版。
